@@ -32,12 +32,23 @@ app = FastAPI(
     version="1.0.0"
 )
 
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 app.mount(
     "/static",
-    StaticFiles(directory="frontend/static"),
+    StaticFiles(directory=os.path.join(BASE_DIR, "frontend", "static")),
     name="static"
 )
 
 app.include_router(router)
+
+from fastapi.responses import PlainTextResponse
+from fastapi import Request
+import traceback
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    error_msg = f"Exception: {str(exc)}\n\nTraceback:\n{traceback.format_exc()}"
+    logger.error(error_msg)
+    return PlainTextResponse(error_msg, status_code=500)
 
 logger.info("Vertex AI RAG Chatbot started.")

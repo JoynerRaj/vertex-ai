@@ -22,7 +22,9 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-templates = Jinja2Templates(directory="frontend/templates")
+import os
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "frontend", "templates"))
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
 
