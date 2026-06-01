@@ -34,8 +34,8 @@ ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
 @router.get("/")
 async def home(request: Request):
     return templates.TemplateResponse(
-        "index.html",
-        {"request": request}
+        request=request,
+        name="index.html"
     )
 
 
