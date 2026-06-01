@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vertex AI RAG Chatbot — Ask questions from your uploaded documents.">
+    <title>Vertex AI RAG Chatbot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+    <div class="layout">
+
+        <!-- ── Sidebar ── -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                </div>
+                <span class="brand-name">RAG Chatbot</span>
+            </div>
+            <p class="brand-sub">Powered by Vertex AI + Gemini</p>
+
+            <div class="divider"></div>
+
+            <p class="section-label">Upload Document</p>
+            <p class="section-hint">Supports PDF, DOCX, TXT</p>
+
+            <label class="file-drop" id="fileLabel">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <span id="fileLabelText">Choose a file</span>
+                <input type="file" id="fileInput" accept=".pdf,.docx,.txt" onchange="updateLabel(this)">
+            </label>
+
+            <button class="btn-upload" id="uploadBtn" onclick="uploadFile()">
+                <span id="uploadText">Upload & Index</span>
+                <span id="uploadSpinner" class="dot-spin hidden"></span>
+            </button>
+
+            <div id="uploadStatus" class="status-msg hidden"></div>
+
+            <div class="sidebar-footer">
+                <span class="pulse-dot"></span>
+                <span class="online-txt">Service Online</span>
+            </div>
+        </aside>
+
+        <!-- ── Chat Area ── -->
+        <main class="chat-area">
+
+            <header class="chat-header">
+                <div>
+                    <h1>Vertex AI RAG Chatbot</h1>
+                    <p class="chat-sub">Ask anything about your uploaded document</p>
+                </div>
+            </header>
+
+            <section id="chatBox" class="chat-box">
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">
+                        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                            <line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                    </div>
+                    <p>Upload a document, then start asking questions.</p>
+                </div>
+            </section>
+
+            <footer class="input-bar">
+                <input
+                    type="text"
+                    id="query"
+                    class="chat-input"
+                    placeholder="Ask something about your document…"
+                    onkeydown="handleEnter(event)"
+                    autocomplete="off"
+                />
+                <button class="btn-send" id="sendBtn" onclick="sendMessage()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <line x1="22" y1="2" x2="11" y2="13"/>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                    </svg>
+                </button>
+            </footer>
+
+        </main>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
