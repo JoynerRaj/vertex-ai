@@ -1,6 +1,7 @@
 import uuid
 import shutil
 import logging
+import os
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from fastapi.requests import Request
@@ -22,8 +23,9 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-import os
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UPLOADS_DIR = os.path.join(BASE_DIR, "uploads")
+os.makedirs(UPLOADS_DIR, exist_ok=True)
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "frontend", "templates"))
 
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
@@ -66,7 +68,7 @@ async def upload_file(file: UploadFile = File(...)):
         logger.info(f"Upload started: {filename}")
 
         # Step 1 — Save file to disk
-        file_path = f"uploads/{filename}"
+        file_path = os.path.join(UPLOADS_DIR, filename)
         with open(file_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
 
