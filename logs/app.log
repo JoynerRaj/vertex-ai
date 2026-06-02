@@ -37,3 +37,30 @@
 2026-06-01 11:45:58,861 | INFO | httpx | HTTP Request: POST https://us-central1-aiplatform.googleapis.com/v1beta1/projects/thunai-interns/locations/us-central1/publishers/google/models/text-embedding-005:predict "HTTP/1.1 200 OK"
 2026-06-01 11:45:58,909 | INFO | pinecone.index | Querying index with top_k=3
 2026-06-01 17:46:00,302 | INFO | api.main | Vertex AI RAG Chatbot started.
+2026-06-02 11:09:08,801 | INFO | api.main | Vertex AI RAG Chatbot started.
+2026-06-02 11:09:16,992 | INFO | api.routes | Upload started: ML.pdf
+2026-06-02 11:09:16,993 | INFO | api.routes | File saved: ML.pdf
+2026-06-02 11:09:17,337 | INFO | api.routes | Loaded 3 page(s) from ML.pdf
+2026-06-02 11:09:17,337 | INFO | api.routes | Created 9 chunks from ML.pdf
+2026-06-02 11:09:17,338 | ERROR | api.routes | Error in /upload: File service_account.json was not found.
+2026-06-02 11:09:17,339 | ERROR | asyncio | Task exception was never retrieved
+future: <Task finished name='Task-10' coro=<BaseApiClient.aclose() done, defined at C:\Users\blake\AppData\Local\Programs\Python\Python311\Lib\site-packages\google\genai\_api_client.py:2100> exception=AttributeError("'BaseApiClient' object has no attribute '_async_httpx_client'")>
+Traceback (most recent call last):
+  File "C:\Users\blake\AppData\Local\Programs\Python\Python311\Lib\site-packages\google\genai\_api_client.py", line 2105, in aclose
+    await self._async_httpx_client.aclose()  # type: ignore[union-attr]
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'BaseApiClient' object has no attribute '_async_httpx_client'
+2026-06-02 11:15:09,450 | INFO | api.main | Vertex AI RAG Chatbot started.
+2026-06-02 11:16:52,563 | INFO | api.routes | Upload started: AI.pdf
+2026-06-02 11:16:52,563 | INFO | api.routes | File saved: AI.pdf
+2026-06-02 11:16:52,934 | INFO | api.routes | Loaded 3 page(s) from AI.pdf
+2026-06-02 11:16:52,935 | INFO | api.routes | Created 13 chunks from AI.pdf
+2026-06-02 11:16:55,227 | INFO | httpx | HTTP Request: POST https://us-central1-aiplatform.googleapis.com/v1beta1/projects/thunai-interns/locations/us-central1/publishers/google/models/text-embedding-005:predict "HTTP/1.1 200 OK"
+2026-06-02 11:16:55,945 | INFO | api.routes | Generated 13 embeddings
+2026-06-02 11:16:56,026 | INFO | pinecone.client.indexes | Listing indexes
+2026-06-02 11:16:57,346 | INFO | httpx | HTTP Request: GET https://api.pinecone.io/indexes "HTTP/1.1 200 OK"
+2026-06-02 11:16:57,356 | INFO | pinecone.client.indexes | Describing index 'rag-index'
+2026-06-02 11:16:58,608 | INFO | httpx | HTTP Request: GET https://api.pinecone.io/indexes/rag-index "HTTP/1.1 200 OK"
+2026-06-02 11:16:58,621 | INFO | pinecone.index | Index client created for host https://rag-index-se829mq.svc.aped-4627-b74a.pinecone.io
+2026-06-02 11:16:58,623 | INFO | pinecone.index | Upserting 13 vectors into namespace ''
+2026-06-02 11:17:01,724 | INFO | api.routes | Stored 13 vectors in Pinecone

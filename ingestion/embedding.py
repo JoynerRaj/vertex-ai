@@ -3,24 +3,32 @@ import warnings
 from langchain_core._api import LangChainDeprecationWarning
 warnings.simplefilter("ignore", category=LangChainDeprecationWarning)
 
-from dotenv import load_dotenv
-# pyrefly: ignore [missing-import]
-import vertexai
-# pyrefly: ignore [missing-import]
-from langchain_google_vertexai import VertexAIEmbeddings
-from config import env
+import vertexai  # pyrefly: ignore [missing-import]
+from langchain_google_vertexai import VertexAIEmbeddings  # pyrefly: ignore [missing-import]
+from config import env, setup_google_credentials
 
-# Initialize Vertex AI
-vertexai.init(
-project=env.PROJECT_ID,
-location=env.LOCATION
-)
-# Create embedding model
-embedding_model = VertexAIEmbeddings(
-model_name="text-embedding-005"
-)
-# Generate embeddings
+_embedding_model = None
+
+
+def _get_embedding_model():
+    global _embedding_model
+    if _embedding_model is None:
+        setup_google_credentials()
+        vertexai.init(
+            project=env.PROJECT_ID,
+            location=env.LOCATION
+        )
+        _embedding_model = VertexAIEmbeddings(model_name="text-embedding-005")
+    return _embedding_model
+
+
 def generate_embeddings(chunks):
+    model = _get_embedding_model()
     texts = [chunk.page_content for chunk in chunks]
-    embeddings = embedding_model.embed_documents(texts)
+    embeddings = model.embed_documents(texts)
     return embeddings
+
+
+def embed_query(text: str):
+    model = _get_embedding_model()
+    return model.embed_query(text)

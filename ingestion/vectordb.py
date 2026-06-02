@@ -1,71 +1,64 @@
-from dotenv import load_dotenv
-# pyrefly: ignore [missing-import]
-from pinecone import Pinecone, ServerlessSpec
+from pinecone import Pinecone, ServerlessSpec  # pyrefly: ignore [missing-import]
 from config import env
 
-# Initialize Pinecone
-pc = Pinecone(api_key=env.PINECONE_API_KEY)
+_pc = None
+_index = None
 
-# Check if index exists
-existing_indexes = [index.name for index in pc.list_indexes()]
 
-if env.PINECONE_INDEX_NAME not in existing_indexes:
-    pc.create_index(
-        name=env.PINECONE_INDEX_NAME,
-        dimension=768,      # Vertex AI embedding dimension
-        metric="cosine",
-        spec=ServerlessSpec(
-            cloud="aws",
-            region="us-east-1"
-        )
-    )
-    print(f"Index '{env.PINECONE_INDEX_NAME}' created successfully")
+def _get_index():
+    global _pc, _index
+    if _index is None:
+        _pc = Pinecone(api_key=env.PINECONE_API_KEY)
 
-else:
-    print(f"Index '{env.PINECONE_INDEX_NAME}' already exists")
+        existing_indexes = [idx.name for idx in _pc.list_indexes()]
 
-# Connect to index
-index = pc.Index(env.PINECONE_INDEX_NAME)
+        if env.PINECONE_INDEX_NAME not in existing_indexes:
+            _pc.create_index(
+                name=env.PINECONE_INDEX_NAME,
+                dimension=768,
+                metric="cosine",
+                spec=ServerlessSpec(
+                    cloud="aws",
+                    region="us-east-1"
+                )
+            )
+            print(f"Index '{env.PINECONE_INDEX_NAME}' created successfully")
+        else:
+            print(f"Index '{env.PINECONE_INDEX_NAME}' already exists")
+
+        _index = _pc.Index(env.PINECONE_INDEX_NAME)
+    return _index
 
 
 def store_embeddings(chunks, embeddings):
     """
-    Store embeddings and metadata in Pinecone
+    Store embeddings and metadata in Pinecone.
 
     Parameters:
     ----------
     chunks : list
-        List of chunk texts
+        List of chunk texts (strings)
 
     embeddings : list
         List of embedding vectors
     """
+    index = _get_index()
 
     vectors = []
-
     for i, (chunk, embedding) in enumerate(zip(chunks, embeddings)):
-
-        vector_data = {
+        vectors.append({
             "id": f"chunk-{i}",
-
             "values": embedding,
+            "metadata": {"text": chunk}
+        })
 
-            "metadata": {
-                "text": chunk
-            }
-        }
-
-        vectors.append(vector_data)
-
-    # Upload vectors to Pinecone
     index.upsert(vectors=vectors)
-
     print(f"{len(vectors)} vectors stored in Pinecone")
 
 
 def similarity_search(query_embedding, top_k=3):
     """
-    Perform similarity search in Pinecone
+    Perform similarity search in Pinecone.
 
     Parameters:
     ----------
@@ -75,11 +68,9 @@ def similarity_search(query_embedding, top_k=3):
     top_k : int
         Number of similar chunks to retrieve
     """
-
-    results = index.query(
+    index = _get_index()
+    return index.query(
         vector=query_embedding,
         top_k=top_k,
         include_metadata=True
     )
-
-    return results

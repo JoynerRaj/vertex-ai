@@ -1,4 +1,46 @@
-service_account.json
+# ─── Secrets & Credentials ────────────────────────────────────────────────────
 .env
-rag_venv/
+service_account.json
+*.json.key
+
+# ─── Python ───────────────────────────────────────────────────────────────────
 __pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+pip-wheel-metadata/
+
+# ─── Virtual Environments ─────────────────────────────────────────────────────
+rag_venv/
+venv/
+.venv/
+env/
+ENV/
+
+# ─── Uploads & Generated Data ─────────────────────────────────────────────────
+uploads/
+documents/
+vectors.json
+*.jsonl
+
+# ─── Logs ─────────────────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ─── IDE & OS ─────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

@@ -10,7 +10,7 @@ from api.schemas import ChatRequest, ChatResponse, UploadResponse
 # ─── Ingestion pipeline imports ───────────────────────────────────────────────
 from ingestion.file_loader import load_document
 from ingestion.chunking import chunk_documents
-from ingestion.embedding import generate_embeddings, embedding_model
+from ingestion.embedding import generate_embeddings
 from ingestion.vectordb import store_embeddings
 from ingestion.retrieval import retrieve_documents
 
