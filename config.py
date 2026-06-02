@@ -19,7 +19,7 @@ class Settings:
     GOOGLE_APPLICATION_CREDENTIALS = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
 
     # Gemini model config (from rag module)
-    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     TEMPERATURE = float(os.getenv("TEMPERATURE", "0.2"))
     MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", "1024"))
     TOP_K_RESULTS = int(os.getenv("TOP_K_RESULTS", "3"))
