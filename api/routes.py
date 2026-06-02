@@ -7,19 +7,15 @@ from fastapi.templating import Jinja2Templates
 
 from api.schemas import ChatRequest, ChatResponse, UploadResponse
 
-# ─── Ingestion pipeline imports ───────────────────────────────────────────────
+# ─── Ingestion pipeline ───────────────────────────────────────────────────────
 from ingestion.file_loader import load_document
 from ingestion.chunking import chunk_documents
 from ingestion.embedding import generate_embeddings
 from ingestion.vectordb import store_embeddings
-from ingestion.retrieval import retrieve_documents
 
-# ─── Gemini ───────────────────────────────────────────────────────────────────
-import google.generativeai as genai
-from config import env
-
-genai.configure(api_key=env.GEMINI_API_KEY)
-gemini = genai.GenerativeModel("gemini-1.5-flash")
+# ─── RAG pipeline (retrieve → prompt → generate → memory) ────────────────────
+from rag.query_cleaner import clean_query
+from rag.response_generator import generate_response
 
 
 logger = logging.getLogger(__name__)
@@ -111,33 +107,20 @@ async def chat(data: ChatRequest):
     try:
         logger.info(f"Chat query received: {data.query}")
 
-        # Step 1 — Retrieve relevant chunks from Pinecone
-        retrieved = retrieve_documents(data.query, top_k=3)
+        # Step 1 — Clean/normalize the query
+        cleaned = clean_query(data.query)
 
-        if not retrieved:
-            return ChatResponse(response="I couldn't find any relevant information for your query.")
+        # Step 2 — Full RAG pipeline (retrieve → prompt → Gemini → memory)
+        result = generate_response(cleaned)
 
-        # Step 2 — Build context string from retrieved chunks
-        context = "\n\n".join(
-            f"[Chunk {i+1} | score: {r['score']:.3f}]\n{r['text']}"
-            for i, r in enumerate(retrieved)
-        )
+        if not result["sources"]:
+            return ChatResponse(
+                response="I couldn't find any relevant information for your query."
+            )
 
-        # Step 3 — Build prompt and call Gemini
-        prompt = (
-            "You are a helpful assistant. Answer the user's question based strictly on "
-            "the context below. If the answer is not in the context, say so.\n\n"
-            f"Context:\n{context}\n\n"
-            f"Question: {data.query}\n\n"
-            "Answer:"
-        )
+        logger.info("Response generated successfully")
 
-        gemini_response = gemini.generate_content(prompt)
-        answer = gemini_response.text.strip()
-
-        logger.info("Gemini response generated successfully")
-
-        return ChatResponse(response=answer)
+        return ChatResponse(response=result["answer"])
 
     except Exception as e:
         logger.error(f"Error in /chat: {e}")

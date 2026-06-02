@@ -15,8 +15,14 @@ class Settings:
     PINECONE_API_KEY = os.getenv("PINECONE_API_KEY")
     PINECONE_INDEX_NAME = os.getenv("PINECONE_INDEX_NAME")
 
-    # Google credentials (service account JSON path, optional)
+    # Google credentials (service account JSON path)
     GOOGLE_APPLICATION_CREDENTIALS = os.getenv("GOOGLE_APPLICATION_CREDENTIALS")
+
+    # Gemini model config (from rag module)
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
+    TEMPERATURE = float(os.getenv("TEMPERATURE", "0.2"))
+    MAX_OUTPUT_TOKENS = int(os.getenv("MAX_OUTPUT_TOKENS", "1024"))
+    TOP_K_RESULTS = int(os.getenv("TOP_K_RESULTS", "3"))
 
 
 env = Settings()
